@@ -21,18 +21,27 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Install Gradle
-        run: |
-          gradle --version
+        run: gradle --version
 
       - name: Extract project ZIP
         run: |
-          mkdir project
+          mkdir -p project
           unzip -o WorkHoursTrackerAndroid_project-1.zip -d project
-          find project -name build.gradle -o -name settings.gradle
+
+      - name: Locate Android project
+        run: |
+          PROJECT_DIR=$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Android project settings file not found"
+            exit 1
+          fi
+          PROJECT_ROOT=$(dirname "$PROJECT_DIR")
+          echo "PROJECT_ROOT=$PROJECT_ROOT" >> $GITHUB_ENV
+          echo "Project located at: $PROJECT_ROOT"
 
       - name: Build Android APK
         run: |
-          cd project/WorkHoursTrackerAndroid
+          cd "$PROJECT_ROOT"
           gradle assembleDebug
 
       - name: Upload APK
