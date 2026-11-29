@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project ZIP
+        run: |
+          mkdir project
+          unzip -o WorkHoursTrackerAndroid_project-1.zip -d project
+          echo "Project files:"
+          find project -maxdepth 4 -type f | head -200
+
+      - name: Find Android Gradle project
+        run: |
+          WRAPPER=$(find project -name gradlew -type f | head -1)
+          if [ -z "$WRAPPER" ]; then
+            echo "No Gradle wrapper found in uploaded project."
+            echo "We need to inspect the project structure."
+            exit 1
+          fi
+          chmod +x "$WRAPPER"
+          cd "$(dirname "$WRAPPER")"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK
+          path: project/**/build/outputs/apk/debug/*.apk
