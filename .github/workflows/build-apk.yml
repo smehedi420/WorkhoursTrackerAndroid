@@ -17,24 +17,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Gradle
+        run: |
+          gradle --version
+
       - name: Extract project ZIP
         run: |
           mkdir project
           unzip -o WorkHoursTrackerAndroid_project-1.zip -d project
-          echo "Project files:"
-          find project -maxdepth 4 -type f | head -200
+          find project -name build.gradle -o -name settings.gradle
 
-      - name: Find Android Gradle project
+      - name: Build Android APK
         run: |
-          WRAPPER=$(find project -name gradlew -type f | head -1)
-          if [ -z "$WRAPPER" ]; then
-            echo "No Gradle wrapper found in uploaded project."
-            echo "We need to inspect the project structure."
-            exit 1
-          fi
-          chmod +x "$WRAPPER"
-          cd "$(dirname "$WRAPPER")"
-          ./gradlew assembleDebug
+          cd project/WorkHoursTrackerAndroid
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
