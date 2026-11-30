@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -27,56 +26,15 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p project
-          unzip -o WorkHoursTrackerAndroid_project-1.zip -d project
-
-      - name: Locate Android project
-        run: |
-          PROJECT_DIR=$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1 | xargs dirname)
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Android project settings file not found"
-            exit 1
-          fi
-          echo "PROJECT_ROOT=$PROJECT_DIR" >> $GITHUB_ENV
-          echo "Project located at $PROJECT_DIR"
-
-      - name: Fix Java and Kotlin compatibility
-        run: |
-          cd "$PROJECT_ROOT"
-          python3 - <<'PY'
-          import os
-          import re
-
-          path = "app/build.gradle"
-          if not os.path.exists(path):
-              path = "app/build.gradle.kts"
-
-          if not os.path.exists(path):
-              raise SystemExit("App build.gradle file not found")
-
-          with open(path, "r") as f:
-              content = f.read()
-
-          content = content.replace("VERSION_1_8", "VERSION_17")
-          content = content.replace("VERSION_8", "VERSION_17")
-          content = re.sub(r'(?i)(sourceCompatibility\s*=\s*)1\.8', r'\g<1>17', content)
-          content = re.sub(r'(?i)(targetCompatibility\s*=\s*)1\.8', r'\g<1>17', content)
-          content = re.sub(r'(?i)(jvmTarget\s*=\s*["\'])1\.8(["\'])', r'\g<1>17\g<2>', content)
-          content = re.sub(r'(?i)(jvmTarget\s*=\s*["\'])8(["\'])', r'\g<1>17\g<2>', content)
-
-          with open(path, "w") as f:
-              f.write(content)
-
-          print("Updated Java/Kotlin compatibility references:")
-          print(content)
-          PY
+          unzip WorkHoursTrackerAndroid_fixed.zip -d project
 
       - name: Build Android APK
         run: |
-          cd "$PROJECT_ROOT"
+          cd project/WorkHoursTrackerAndroid
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Android-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: project/WorkHoursTrackerAndroid/app/build/outputs/apk/debug/*.apk
