@@ -26,7 +26,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p project
-          unzip WorkHoursTrackerAndroid_fixed.zip -d project
+          unzip WorkHoursTrackerAndroid_cloud.zip -d project
 
       - name: Build Android APK
         run: |
